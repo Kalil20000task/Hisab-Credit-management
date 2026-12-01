@@ -1,0 +1,106 @@
+{
+  "project_info": {
+    "project_number": "392266835999",
+    "project_id": "kreditapp-u1qtms",
+    "storage_bucket": "kreditapp-u1qtms.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:392266835999:android:a62fabca3cf3f887b00d2a",
+        "android_client_info": {
+          "package_name": "com.example.kreditapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "392266835999-ps6786ehcco51p2crs153bh5stpr5u48.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.kreditapp",
+            "certificate_hash": "bd31ae5bf188db886f23b11817199418d4156b0c"
+          }
+        },
+        {
+          "client_id": "392266835999-7ltgdrfuau7nqctk3d2752okd6ntqpom.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCU9bynVle137CvXKuU-I5EzLdFklllQoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "392266835999-7ltgdrfuau7nqctk3d2752okd6ntqpom.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "392266835999-d5o0bbskmobm5er3g4kjgmgrgsm50csg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mycompany.kreditapp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:392266835999:android:af7cde46ba2b7860b00d2a",
+        "android_client_info": {
+          "package_name": "com.kaliapps.hsab"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "392266835999-6cvlag9vaftq24iun5d4ni4ua3h61er3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kaliapps.hsab",
+            "certificate_hash": "97a38d978fdbbca773fcac3bd80b5d0ca47c359e"
+          }
+        },
+        {
+          "client_id": "392266835999-l2hct6sp5boj9mcags8abdb32pi75cg4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kaliapps.hsab",
+            "certificate_hash": "bd31ae5bf188db886f23b11817199418d4156b0c"
+          }
+        },
+        {
+          "client_id": "392266835999-7ltgdrfuau7nqctk3d2752okd6ntqpom.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCU9bynVle137CvXKuU-I5EzLdFklllQoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "392266835999-7ltgdrfuau7nqctk3d2752okd6ntqpom.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "392266835999-d5o0bbskmobm5er3g4kjgmgrgsm50csg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mycompany.kreditapp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

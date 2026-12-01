@@ -1,0 +1,144 @@
+rules_version = '2';
+
+// Hisab Firestore security rules.
+// Deploy:  firebase deploy --only firestore:rules
+// (or paste into Firebase Console → Firestore Database → Rules → Publish)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    // Admins: the panel owner's email, or any account with role 'admin'.
+    // Keep this email list in sync with ADMIN_EMAILS in hsab-admin/.env.local.
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.token.email in ['kale200017@gmail.com'] ||
+        (exists(userDoc(request.auth.uid)) &&
+          get(userDoc(request.auth.uid)).data.get('role', '') == 'admin')
+      );
+    }
+
+    // Fields only the admin backend may change — this is what stops a user
+    // from activating their own account or extending their own trial.
+    function protectedUserFields() {
+      return ['role', 'status', 'subscriptionStatus', 'subscriptionExpiry',
+              'trialEndsAt', 'dateJoined'];
+    }
+
+    // ── Users ─────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+
+      // Sign-up: a plain owner account whose trial clock starts now.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'owner'
+        && request.resource.data.status == 'active'
+        && request.resource.data.subscriptionStatus == 'free'
+        && !('subscriptionExpiry' in request.resource.data)
+        && !('trialEndsAt' in request.resource.data)
+        && request.resource.data.dateJoined == request.time;
+
+      allow update: if (signedIn() && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedUserFields()))
+        || isAdmin();
+
+      allow delete: if isAdmin();
+
+      // Anything stored under a user (e.g. future billing data) is admin-only for now
+      match /{sub=**} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // ── Customers & transactions (owned via ownerID) ──────
+    // (ownerID can never be reassigned by an owner)
+    match /customers/{id} {
+      allow read, delete: if (signedIn() && resource.data.ownerID == request.auth.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.ownerID == request.auth.uid;
+      allow update: if (signedIn() && resource.data.ownerID == request.auth.uid
+          && request.resource.data.ownerID == resource.data.ownerID)
+        || isAdmin();
+    }
+
+    match /transactions/{id} {
+      allow read, delete: if (signedIn() && resource.data.ownerID == request.auth.uid) || isAdmin();
+      // Compatibility with app versions <= 1.0.x, which query a customer's
+      // records by customerID only: allowed when that customer is yours.
+      allow read: if signedIn()
+        && exists(/databases/$(database)/documents/customers/$(resource.data.customerID))
+        && get(/databases/$(database)/documents/customers/$(resource.data.customerID)).data.ownerID == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerID == request.auth.uid;
+      allow update: if (signedIn() && resource.data.ownerID == request.auth.uid
+          && request.resource.data.ownerID == resource.data.ownerID)
+        || isAdmin();
+    }
+
+    // ── Payments: written only by the admin backend ───────
+    match /payments/{id} {
+      allow read: if (signedIn() && resource.data.ownerUID == request.auth.uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ── Support messages (app → hsab-admin) ───────────────
+    match /support_tickets/{id} {
+      allow read: if (signedIn() && resource.data.ownerUID == request.auth.uid) || isAdmin();
+      // A new, unanswered message from the signed-in user
+      allow create: if signedIn()
+        && request.resource.data.ownerUID == request.auth.uid
+        && request.resource.data.status == 'open'
+        && !('reply' in request.resource.data)
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 2000;
+      // The user may only mark the reply as seen; replying/closing is admin-only
+      allow update: if (signedIn() && resource.data.ownerUID == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userSeenReply']))
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── Support chat: one conversation per shop owner ─────
+    // support_chats/{ownerUID}: summary (last message, unread counters)
+    // support_chats/{ownerUID}/messages/{id}: the messages
+    match /support_chats/{uid} {
+      function isChatOwner() { return signedIn() && request.auth.uid == uid; }
+      allow read: if isChatOwner() || isAdmin();
+      allow create: if (isChatOwner() || isAdmin()) && request.resource.data.ownerUID == uid;
+      // Owners update the summary when they write / read; only these fields
+      allow update: if (isChatOwner() && request.resource.data.ownerUID == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'name', 'email', 'shopName', 'whatsappNumber', 'lang', 'status',
+               'lastMessage', 'lastMessageAt', 'lastSender', 'lastCategory',
+               'unreadByAdmin', 'unreadByUser', 'updatedAt']))
+        || isAdmin();
+      allow delete: if isAdmin();
+
+      match /messages/{msgId} {
+        allow read: if isChatOwner() || isAdmin();
+        allow create: if (isChatOwner()
+            && request.resource.data.sender == 'user'
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 2000)
+          || (isAdmin() && request.resource.data.sender == 'admin');
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // ── Admin phones that receive push notifications ──────
+    match /admin_devices/{token} {
+      allow read, write: if isAdmin();
+    }
+
+    // ── App config (trial length, payment instructions…) ──
+    match /config/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

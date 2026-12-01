@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "firebase deploy --only firestore:rules": "kreditapp-u1qtms"
+  },
+  "targets": {},
+  "etags": {}
+}
