@@ -11,7 +11,7 @@ Built with **Flutter** and **Firebase**.
 - **Customers and balances.** Add customers, or import them from your contacts, and see each person's balance at a glance.
 - **Credit and payments.** Record each credit sale and repayment with a full transaction history.
 - **Dashboard.** See totals owed, money collected, and a filter that shows only customers in debt.
-- **Receipts.** Generate PDF receipts and share them, even offline.
+- **Receipts.** Generate online whatsapp receipts and share them, with offline support presence and PDF receipt.
 - **Reminders.** Send customers a friendly message about their balance.
 - **Multi-language.** Available in English, Amharic, Portuguese and more.
 - **Multi-currency.** Your chosen currency is remembered.
